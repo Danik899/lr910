@@ -8,7 +8,6 @@ const PORT = 3000;
 
 app.use(express.json());
 
-// ===== Вспомогательные функции для работы с JSON =====
 
 function readJSON(file) {
   const filePath = path.join(__dirname, 'data', file);
@@ -21,18 +20,12 @@ function writeJSON(file, data) {
   fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
 }
 
-// ===== Middleware логирования =====
 
 app.use((req, res, next) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   next();
 });
 
-// ============================================================
-//  ТУРЫ (Tours) — GET, POST, PUT, DELETE
-// ============================================================
-
-// GET все туры
 app.get('/api/tours', (req, res) => {
   try {
     const tours = readJSON('tours.json');
@@ -42,7 +35,6 @@ app.get('/api/tours', (req, res) => {
   }
 });
 
-// GET тур по ID
 app.get('/api/tours/:id', (req, res) => {
   try {
     const tours = readJSON('tours.json');
@@ -56,7 +48,6 @@ app.get('/api/tours/:id', (req, res) => {
   }
 });
 
-// POST — создать тур (НЕ идемпотентный метод)
 app.post('/api/tours', (req, res) => {
   try {
     const { destination, price, duration, description } = req.body;
@@ -83,7 +74,6 @@ app.post('/api/tours', (req, res) => {
   }
 });
 
-// PUT — обновить тур
 app.put('/api/tours/:id', (req, res) => {
   try {
     const tours = readJSON('tours.json');
@@ -110,7 +100,6 @@ app.put('/api/tours/:id', (req, res) => {
   }
 });
 
-// DELETE — удалить тур (НЕ идемпотентный метод)
 app.delete('/api/tours/:id', (req, res) => {
   try {
     let tours = readJSON('tours.json');
@@ -129,11 +118,7 @@ app.delete('/api/tours/:id', (req, res) => {
   }
 });
 
-// ============================================================
-//  КЛИЕНТЫ (Clients) — GET, POST, PUT, DELETE
-// ============================================================
 
-// GET все клиенты
 app.get('/api/clients', (req, res) => {
   try {
     const clients = readJSON('clients.json');
@@ -143,7 +128,6 @@ app.get('/api/clients', (req, res) => {
   }
 });
 
-// GET клиент по ID
 app.get('/api/clients/:id', (req, res) => {
   try {
     const clients = readJSON('clients.json');
@@ -157,7 +141,6 @@ app.get('/api/clients/:id', (req, res) => {
   }
 });
 
-// POST — создать клиента (НЕ идемпотентный)
 app.post('/api/clients', (req, res) => {
   try {
     const { name, phone, email, passport } = req.body;
@@ -178,7 +161,6 @@ app.post('/api/clients', (req, res) => {
   }
 });
 
-// PUT — обновить клиента
 app.put('/api/clients/:id', (req, res) => {
   try {
     const clients = readJSON('clients.json');
@@ -204,7 +186,6 @@ app.put('/api/clients/:id', (req, res) => {
   }
 });
 
-// DELETE — удалить клиента (НЕ идемпотентный)
 app.delete('/api/clients/:id', (req, res) => {
   try {
     let clients = readJSON('clients.json');
@@ -223,11 +204,7 @@ app.delete('/api/clients/:id', (req, res) => {
   }
 });
 
-// ============================================================
-//  БРОНИРОВАНИЯ (Bookings) — GET, POST, PUT, DELETE
-// ============================================================
 
-// GET все бронирования
 app.get('/api/bookings', (req, res) => {
   try {
     const bookings = readJSON('bookings.json');
@@ -237,7 +214,6 @@ app.get('/api/bookings', (req, res) => {
   }
 });
 
-// GET бронирование по ID
 app.get('/api/bookings/:id', (req, res) => {
   try {
     const bookings = readJSON('bookings.json');
@@ -251,7 +227,6 @@ app.get('/api/bookings/:id', (req, res) => {
   }
 });
 
-// POST — создать бронирование (НЕ идемпотентный)
 app.post('/api/bookings', (req, res) => {
   try {
     const { clientId, tourId, date, status } = req.body;
@@ -260,7 +235,6 @@ app.post('/api/bookings', (req, res) => {
       return res.status(400).json({ error: 'Не указаны обязательные поля: clientId, tourId, date' });
     }
 
-    // Проверяем существование клиента и тура
     const clients = readJSON('clients.json');
     const tours = readJSON('tours.json');
 
@@ -289,7 +263,6 @@ app.post('/api/bookings', (req, res) => {
   }
 });
 
-// PUT — обновить бронирование
 app.put('/api/bookings/:id', (req, res) => {
   try {
     const bookings = readJSON('bookings.json');
@@ -315,7 +288,6 @@ app.put('/api/bookings/:id', (req, res) => {
   }
 });
 
-// DELETE — удалить бронирование (НЕ идемпотентный)
 app.delete('/api/bookings/:id', (req, res) => {
   try {
     let bookings = readJSON('bookings.json');
@@ -334,24 +306,16 @@ app.delete('/api/bookings/:id', (req, res) => {
   }
 });
 
-// ============================================================
-//  Обработка ошибок
-// ============================================================
 
-// 404 — маршрут не найден
 app.use((req, res) => {
   res.status(404).json({ error: `Маршрут ${req.method} ${req.url} не найден` });
 });
 
-// Глобальный обработчик ошибок
 app.use((err, req, res, next) => {
   console.error('Непредвиденная ошибка:', err.message);
   res.status(500).json({ error: 'Внутренняя ошибка сервера' });
 });
 
-// ============================================================
-//  Запуск сервера
-// ============================================================
 
 app.listen(PORT, () => {
   console.log(`Сервер турагентства запущен: http://localhost:${PORT}`);
